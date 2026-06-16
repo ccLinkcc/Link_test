@@ -46,6 +46,8 @@
 #include "mtb_hal.h"
 #include "cybsp.h"
 #include "cy_systick.h"
+#include "USER/APP/app_main.h"
+#include "USER/BSP/BSP_ADC.h"
 #include "USER/BSP/BSP_PWM.h"
 #include "USER/BSP/BSP_SYNC.h"
 #include "USER/BSP/uart.h"
@@ -112,8 +114,10 @@ int main(void)
     }
 
     BSP_UART_Init();
-    Bsp_Sync_Init();
+    Bsp_Adc_Init();
+    App_Main_InitInterrupts();
     Bsp_Pwm_Init();
+    Bsp_Sync_Init();
     // Periph_Encoder_Init();
 
     Cy_SysTick_Init(CY_SYSTICK_CLOCK_SOURCE_CLK_CPU, SYSTICK_1MS_RELOAD);

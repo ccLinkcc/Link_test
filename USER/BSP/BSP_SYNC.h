@@ -6,6 +6,8 @@ extern "C" {
 #endif
 
 void Bsp_Sync_Init(void);
+void Bsp_Sync_EnableTimerReload(void);
+void Bsp_Sync_DisableTimerReload(void);
 void Bsp_Sync_Stop(void);
 
 #ifdef __cplusplus

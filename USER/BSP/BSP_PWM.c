@@ -107,14 +107,14 @@ void Bsp_Pwm_Init(void)
 
     Cy_TCPWM_PWM_Enable(PWM_SYNC_HW, PWM_SYNC_NUM);
 
-    // Bsp_Pwm_SetUVWCompare(BSP_PWM_DEFAULT_CC0,
-    //                       BSP_PWM_DEFAULT_CC1,
-    //                       BSP_PWM_DEFAULT_CC0,
-    //                       BSP_PWM_DEFAULT_CC1,
-    //                       BSP_PWM_DEFAULT_CC0,
-    //                       BSP_PWM_DEFAULT_CC1);
+    // Bsp_Pwm_SetUVWCompare(5000,
+    //                       5000,
+    //                       1000,
+    //                       1000,
+    //                       1000,
+    //                       5000);
 
-    Bsp_Pwm_OutputEnable();
+    // Bsp_Pwm_OutputEnable();
 }
 
 void Bsp_Pwm_SetUCompare(uint32_t u_cc0_val, uint32_t u_cc1_val)
