@@ -52,6 +52,7 @@
 #include "USER/BSP/BSP_SYNC.h"
 #include "USER/BSP/uart.h"
 #include "USER/Periph/sensor/encoder.h"
+#include "USER/BSP/BSP_GPIO.h"
 
 /*******************************************************************************
 * Macros
@@ -115,8 +116,10 @@ int main(void)
 
     BSP_UART_Init();
     Bsp_Adc_Init();
-    App_Main_InitInterrupts();
     Bsp_Pwm_Init();
+    Bsp_Gpio_Init();
+
+    MCU_InitInterrupts();
     Bsp_Sync_Init();
     // Periph_Encoder_Init();
 
@@ -125,14 +128,17 @@ int main(void)
 
     /* Enable global interrupts */
     __enable_irq();
+    Bsp_Adc_Start();
 
     for (;;)
     {
         if (task_1ms_pending > 1000UL)
         {
-            task_1ms_pending = 0UL;
-            tx_data[0]++;
-            BSP_UART_SendArray(&tx_data[0], TX_DATA_LENGTH);
+            // task_1ms_pending = 0UL;
+            // tx_data[0]++;
+            // BSP_UART_SendArray(&tx_data[0], TX_DATA_LENGTH);
+            // Bsp_LED_Toggle();
+
         }
     }
 }

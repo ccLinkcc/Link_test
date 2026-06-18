@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-void App_Main_InitInterrupts(void);
+void MCU_InitInterrupts(void);
 
 #ifdef __cplusplus
 }

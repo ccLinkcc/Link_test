@@ -10,6 +10,7 @@
 
 #define BSP_PWM_DEFAULT_CC0        (1600UL)
 #define BSP_PWM_DEFAULT_CC1        (1600UL)
+#define BSP_TCPWM_SYNC_TR_IN       (11UL)
 
 static cy_en_line_select_config_t u_line_out_sel = CY_TCPWM_OUTPUT_PWM_SIGNAL;
 static cy_en_line_select_config_t u_line_compl_sel = CY_TCPWM_OUTPUT_INVERTED_PWM_SIGNAL;
@@ -42,6 +43,8 @@ static void Bsp_Pwm_SetPhaseCompare(TCPWM_Type *base,
     {
         Cy_TCPWM_PWM_SetCompare0Val(base, cnt_num, limited_cc0_val);
         Cy_TCPWM_PWM_SetCompare1Val(base, cnt_num, limited_cc1_val);
+        Cy_TCPWM_PWM_SetCompare0BufVal(base, cnt_num, limited_cc0_val);
+        Cy_TCPWM_PWM_SetCompare1BufVal(base, cnt_num, limited_cc1_val);
     }
 }
 
@@ -79,6 +82,12 @@ void Bsp_Pwm_Init(void)
     }
 
     Cy_TCPWM_PWM_Enable(TCPWM_U_PHASE_HW, TCPWM_U_PHASE_NUM);
+    Cy_TCPWM_InputTriggerSetup(TCPWM_U_PHASE_HW,
+                               TCPWM_U_PHASE_NUM,
+                               CY_TCPWM_INPUT_TR_START,
+                               CY_TCPWM_INPUT_RISINGEDGE,
+                               CY_TCPWM_INPUT_TRIG(BSP_TCPWM_SYNC_TR_IN));
+    Cy_TCPWM_PWM_SetCounter(TCPWM_U_PHASE_HW, TCPWM_U_PHASE_NUM, 0UL);
 
     if (CY_TCPWM_SUCCESS != Cy_TCPWM_PWM_Init(TCPWM_V_PHASE_HW,
                                               TCPWM_V_PHASE_NUM,
@@ -88,6 +97,12 @@ void Bsp_Pwm_Init(void)
     }
 
     Cy_TCPWM_PWM_Enable(TCPWM_V_PHASE_HW, TCPWM_V_PHASE_NUM);
+    Cy_TCPWM_InputTriggerSetup(TCPWM_V_PHASE_HW,
+                               TCPWM_V_PHASE_NUM,
+                               CY_TCPWM_INPUT_TR_START,
+                               CY_TCPWM_INPUT_RISINGEDGE,
+                               CY_TCPWM_INPUT_TRIG(BSP_TCPWM_SYNC_TR_IN));
+    Cy_TCPWM_PWM_SetCounter(TCPWM_V_PHASE_HW, TCPWM_V_PHASE_NUM, 0UL);
 
     if (CY_TCPWM_SUCCESS != Cy_TCPWM_PWM_Init(TCPWM_W_PHASE_HW,
                                               TCPWM_W_PHASE_NUM,
@@ -97,6 +112,12 @@ void Bsp_Pwm_Init(void)
     }
 
     Cy_TCPWM_PWM_Enable(TCPWM_W_PHASE_HW, TCPWM_W_PHASE_NUM);
+    Cy_TCPWM_InputTriggerSetup(TCPWM_W_PHASE_HW,
+                               TCPWM_W_PHASE_NUM,
+                               CY_TCPWM_INPUT_TR_START,
+                               CY_TCPWM_INPUT_RISINGEDGE,
+                               CY_TCPWM_INPUT_TRIG(BSP_TCPWM_SYNC_TR_IN));
+    Cy_TCPWM_PWM_SetCounter(TCPWM_W_PHASE_HW, TCPWM_W_PHASE_NUM, 0UL);
 
     if (CY_TCPWM_SUCCESS != Cy_TCPWM_PWM_Init(PWM_SYNC_HW,
                                               PWM_SYNC_NUM,
@@ -106,15 +127,14 @@ void Bsp_Pwm_Init(void)
     }
 
     Cy_TCPWM_PWM_Enable(PWM_SYNC_HW, PWM_SYNC_NUM);
+    Cy_TCPWM_InputTriggerSetup(PWM_SYNC_HW,
+                               PWM_SYNC_NUM,
+                               CY_TCPWM_INPUT_TR_START,
+                               CY_TCPWM_INPUT_RISINGEDGE,
+                               CY_TCPWM_INPUT_TRIG(BSP_TCPWM_SYNC_TR_IN));
+    Cy_TCPWM_PWM_SetCounter(PWM_SYNC_HW, PWM_SYNC_NUM, 0UL);
 
-    // Bsp_Pwm_SetUVWCompare(5000,
-    //                       5000,
-    //                       1000,
-    //                       1000,
-    //                       1000,
-    //                       5000);
 
-    // Bsp_Pwm_OutputEnable();
 }
 
 void Bsp_Pwm_SetUCompare(uint32_t u_cc0_val, uint32_t u_cc1_val)
@@ -179,58 +199,5 @@ void Bsp_Pwm_OutputDisable(void)
 
 void Bsp_Pwm_OutputEnable(void)
 {
-    u_line_out_sel = CY_TCPWM_OUTPUT_PWM_SIGNAL;
-    u_line_compl_sel = CY_TCPWM_OUTPUT_INVERTED_PWM_SIGNAL;
-    Cy_TCPWM_PWM_Configure_LineSelect(TCPWM_U_PHASE_HW,
-                                      TCPWM_U_PHASE_NUM,
-                                      u_line_out_sel,
-                                      u_line_compl_sel);
-
-    Cy_TCPWM_InputTriggerSetup(
-        TCPWM_U_PHASE_HW,
-        TCPWM_U_PHASE_NUM,
-        CY_TCPWM_INPUT_TR_START,
-        CY_TCPWM_INPUT_RISINGEDGE,
-        CY_TCPWM_INPUT_TRIG(0U));
-
-    v_line_out_sel = CY_TCPWM_OUTPUT_PWM_SIGNAL;
-    v_line_compl_sel = CY_TCPWM_OUTPUT_INVERTED_PWM_SIGNAL;
-    Cy_TCPWM_PWM_Configure_LineSelect(TCPWM_V_PHASE_HW,
-                                      TCPWM_V_PHASE_NUM,
-                                      v_line_out_sel,
-                                      v_line_compl_sel);
-
-    Cy_TCPWM_InputTriggerSetup(
-        TCPWM_V_PHASE_HW,
-        TCPWM_V_PHASE_NUM,
-        CY_TCPWM_INPUT_TR_START,
-        CY_TCPWM_INPUT_RISINGEDGE,
-        CY_TCPWM_INPUT_TRIG(0U));
-
-    w_line_out_sel = CY_TCPWM_OUTPUT_PWM_SIGNAL;
-    w_line_compl_sel = CY_TCPWM_OUTPUT_INVERTED_PWM_SIGNAL;
-    Cy_TCPWM_PWM_Configure_LineSelect(TCPWM_W_PHASE_HW,
-                                      TCPWM_W_PHASE_NUM,
-                                      w_line_out_sel,
-                                      w_line_compl_sel);
-
-    Cy_TCPWM_InputTriggerSetup(
-        TCPWM_W_PHASE_HW,
-        TCPWM_W_PHASE_NUM,
-        CY_TCPWM_INPUT_TR_START,
-        CY_TCPWM_INPUT_RISINGEDGE,
-        CY_TCPWM_INPUT_TRIG(0U));
-
-    Cy_TCPWM_InputTriggerSetup(
-        PWM_SYNC_HW,
-        PWM_SYNC_NUM,
-        CY_TCPWM_INPUT_TR_START,
-        CY_TCPWM_INPUT_RISINGEDGE,
-        CY_TCPWM_INPUT_TRIG(0U));
-
-    Cy_TrigMux_Connect(TRIG_IN_MUX_9_PASS_PULSE0,
-                       TRIG_OUT_MUX_9_TCPWM0_TR_IN0,
-                       false,
-                       TRIGGER_TYPE_EDGE);
-    Cy_TrigMux_SwTrigger(TRIG_IN_MUX_9_PASS_PULSE0, CY_TRIGGER_TWO_CYCLES);
+   
 }
